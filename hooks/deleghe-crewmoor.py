@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""deleghe-crewmoor.py — lanciatore degli hook delle deleghe con Crewmoor (CM02-F3.3c).
+"""deleghe-crewmoor.py — lanciatore degli hook delle deleghe con Ciurm, già Crewmoor (CM02-F3.3c).
+Il nome del file resta deleghe-crewmoor.py: è quello registrato in settings.json.
 
     deleghe-crewmoor.py <evento>      evento: spawn | orfani | delega | chiusa | start | fine | giro
 
-Fa qualcosa solo con l'interruttore su Crewmoor (~/.config/crewmoor/canale = crewmoor, AGENTI_CANALE vince);
+Fa qualcosa solo con l'interruttore su Ciurm (~/.config/crewmoor/canale = crewmoor: il valore resta quello
+vecchio, AGENTI_CANALE vince);
 altrimenti esce subito e il bus fa come prima. Passa il JSON dell'hook a ``python -m centralino.deleghe_crewmoor`` nel
 progetto del centralino (DELEGHE_CREWMOOR_PROJECT per spostarlo) e non aspetta: «orfani» al più 2,5 s (Onda conta il
 tetto dei worktree dopo), gli altri niente. Mai bloccante, solo stdlib, gira con /usr/bin/python3 -I.
@@ -11,8 +13,10 @@ tetto dei worktree dopo), gli altri niente. Mai bloccante, solo stdlib, gira con
 Hook da mettere nelle config di Claude Code nella finestra del passaggio (CM02-F3.6):
   PreToolUse  mcp__onda__onda_agent_spawn                 → agent-team-os-onda-spawn.py pre   (c'è già)
   PostToolUse mcp__onda__onda_agent_spawn                 → agent-team-os-onda-spawn.py post  (c'è già)
-  PostToolUse mcp__plugin_crewmoor_crewmoor__crewmoor_send  → deleghe-crewmoor.py delega
-  PostToolUse mcp__plugin_crewmoor_crewmoor__crewmoor_close → deleghe-crewmoor.py chiusa
+  PostToolUse mcp__plugin_ciurm_ciurm__ciurm_send           → deleghe-crewmoor.py delega   (in settings.json anche
+                                                             col vecchio nome mcp__plugin_crewmoor_crewmoor__…)
+  PostToolUse mcp__plugin_ciurm_ciurm__ciurm_close          → deleghe-crewmoor.py chiusa  (dal piano MS22 Ciurm non
+                                                             ha più ciurm_close: questo hook non scatta)
   SessionStart                                             → deleghe-crewmoor.py start
   SessionEnd                                               → deleghe-crewmoor.py fine
 """

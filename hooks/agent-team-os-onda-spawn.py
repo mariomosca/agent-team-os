@@ -93,7 +93,8 @@ def handle(fase: str, event: dict) -> None:
 
 
 def su_crewmoor() -> bool:
-    """CM02-F3.3c: l'interruttore unico (~/.config/crewmoor/canale = crewmoor, AGENTI_CANALE vince)."""
+    """CM02-F3.3c: l'interruttore unico per Ciurm (~/.config/crewmoor/canale = crewmoor, valore vecchio rimasto;
+    AGENTI_CANALE vince)."""
     v = os.environ.get("AGENTI_CANALE")
     if v is None:
         f = Path(os.environ.get("CREWMOOR_CANALE_FILE") or Path.home() / ".config" / "crewmoor" / "canale")
@@ -109,7 +110,7 @@ def main(argv: list[str]) -> int:
     if fase not in TIMEOUT_S:
         return 0
     if su_crewmoor():
-        # Con Crewmoor il centralino non c'è: lo spawn va alle deleghe di deleghe-crewmoor.py (stesso JSON).
+        # Con Ciurm il centralino non c'è: lo spawn va alle deleghe di deleghe-crewmoor.py (stesso JSON).
         lanciatore = Path(__file__).resolve().with_name("deleghe-crewmoor.py")
         try:
             os.execv(sys.executable, [sys.executable, "-I", str(lanciatore), "orfani" if fase == "pre" else "spawn"])

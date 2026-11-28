@@ -3,7 +3,7 @@
 
 Mario follows a session from the phone (Remote Control) while the agent works
 on the Mac. In mobile mode, for THAT session only:
-  - the agent gets the mobile rules on every prompt (no `# VOICE` line, short
+  - the agent gets the mobile rules on every prompt (short
     answers, SendUserFile instead of pbcopy, anything that needs hands on the
     Mac said first, as a blocker);
   - voice-notify stays silent for that session (it reads the same state file);
@@ -327,7 +327,6 @@ def rules(st: dict) -> str:
     return (
         f"[modalità mobile ON per questa sessione ({why}), fino a {until}. "
         "Mario segue dal telefono e NON è davanti al Mac.]\n"
-        "- Niente riga `# VOICE`: la voce di questa sessione è spenta. La regola del persona file è sospesa, non cancellata.\n"
         "- Risposte corte, leggibili su un telefono: niente tabelle larghe, elenchi brevi, blocchi di codice stretti.\n"
         "- File da consegnare: SendUserFile. Testo da copiare: in un blocco di codice nella risposta (pbcopy non gli arriva).\n"
         "- Se serve Mario fisicamente al Mac (login, trust di una cartella, app da riaprire, permessi macOS, coperchio, "
@@ -354,8 +353,7 @@ def notice_off(reason: str) -> str:
         "expired": "scadenza raggiunta",
         "rc-disconnected": "il remote control si è staccato",
     }.get(reason, reason)
-    return (f"[mobile] Modalità mobile SPENTA per questa sessione ({why}): la voce torna, regole normali "
-            "(riga `# VOICE` a fine lavoro). caffeinate fermato se nessun'altra sessione è mobile. Confermalo in una riga.")
+    return (f"[mobile] Modalità mobile SPENTA per questa sessione ({why}): regole normali. caffeinate fermato se nessun'altra sessione è mobile. Confermalo in una riga.")
 
 
 def notice_status(st: dict) -> str:
@@ -433,7 +431,13 @@ def handle(hook: dict) -> str | None:
     if event not in ("UserPromptSubmit", "SessionStart"):
         return None  # Stop: state only, nothing to say
     if st and is_active(st, t):
-        notes.append(rules(st))
+        # TK22 (22/11/2026): le regole complete solo all'avvio della sessione e quando lo stato cambia;
+        # agli altri prompt basta una riga, per non ripetere ~800 byte a ogni turno.
+        if event == "SessionStart" or notes:
+            notes.append(rules(st))
+        else:
+            until = fmt_time(float(st["until"])) if st.get("until") else "a nuovo ordine"
+            notes.append(f"[modalità mobile ON fino a {until}: Mario è al telefono, risposte corte, niente tastiera]")
     return "\n\n".join(notes) if notes else None
 
 

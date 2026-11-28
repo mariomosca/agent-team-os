@@ -46,19 +46,6 @@ const TODO_SHOWN = 5
 const TEAM_SHOWN = 4
 const WAITS_SHOWN = 5
 
-// RS07-F4.10: the agent-map is the Roster CLI's cache copy when it exists, else the hand-kept AGENT_MAP.json
-// of the bus (an install without Roster); AB_AGENT_MAP names a file outright.
-const agentMapFile = async ($: EngineInterface, root: string) => {
-  const explicit = await $.env.get('AB_AGENT_MAP')
-  if (explicit) return explicit
-  const rosterHome = await $.env.get('ROSTER_HOME')
-  const home = await $.env.get('HOME')
-  const cache = `${rosterHome ?? (home === undefined ? '' : `${home}/.roster`)}/cache/agent-map.json`
-  if (cache !== '/cache/agent-map.json' && (await $.fs.exists(cache))) return cache
-
-  return `${root}/AGENT_MAP.json`
-}
-
 const busRoot = async ($: EngineInterface) => {
   const busHome = await $.env.get('AB_HOME')
   const home = await $.env.get('HOME')
@@ -108,7 +95,7 @@ const scanTeam = async ($: EngineInterface, vista: Vista | null): Promise<TeamSn
   if (parsed === null) return null
 
   const cwd = await $.session.cwd()
-  const map = JSON.parse(await $.fs.read(await agentMapFile($, root)))
+  const map = JSON.parse(await $.fs.read(`${root}/AGENT_MAP.json`))
   const agent = agentForCwd(map.rules ?? [], cwd) ?? ''
   const slug = slugForCwd(cwd)
   const canMount = (await $.env.get('ONDA_SOCKET')) !== undefined
@@ -134,7 +121,7 @@ const scanWaits = async ($: EngineInterface, vista: Vista | null): Promise<Waits
   const root = await busRoot($)
   if (root === null) return null
   const cwd = await $.session.cwd()
-  const map = JSON.parse(await $.fs.read(await agentMapFile($, root)))
+  const map = JSON.parse(await $.fs.read(`${root}/AGENT_MAP.json`))
   const agent = agentForCwd(map.rules ?? [], cwd)
   if (agent === undefined) return null
 
@@ -204,7 +191,7 @@ const scan = async ($: EngineInterface, vista: Vista | null): Promise<BusSnapsho
   const root = busHome ?? `${home}/.agent-team-os`
   const cwd = await $.session.cwd()
 
-  const map = JSON.parse(await $.fs.read(await agentMapFile($, root)))
+  const map = JSON.parse(await $.fs.read(`${root}/AGENT_MAP.json`))
   const agent = agentForCwd(map.rules ?? [], cwd)
   if (agent === undefined) return null
   const slug = slugForCwd(cwd)
@@ -269,7 +256,26 @@ async function refreshTeam($: EngineInterface, vista: Vista | null) {
   if (s !== undefined) $.ui.toast(toastText(s))
 }
 
+// CM02-F3.3d: the single switch between the bus and Crewmoor (~/.config/crewmoor/canale, AGENTI_CANALE wins).
+// With «crewmoor» the bus is read-only and then off: the band goes quiet, the messages live in Crewmoor.
+const onCrewmoor = async ($: EngineInterface) => {
+  const forced = await $.env.get('AGENTI_CANALE')
+  if (forced !== undefined) return forced.trim().toLowerCase() === 'crewmoor'
+  const home = await $.env.get('HOME')
+  const file = (await $.env.get('CREWMOOR_CANALE_FILE')) ?? (home === undefined ? null : `${home}/.config/crewmoor/canale`)
+  if (file === null || !(await $.fs.exists(file))) return false
+  const text = await $.fs.read(file).catch(() => '')
+  return text.trim().toLowerCase() === 'crewmoor'
+}
+
 async function refresh($: EngineInterface) {
+  if (await onCrewmoor($).catch(() => false)) {
+    await update($, snapshot, () => null)
+    await update($, team, () => null)
+    await update($, waits, () => null)
+    await update($, fallback, () => null)
+    return
+  }
   const source = await loadVista($).catch(() => ({ vista: null, why: 'il centralino del bus non risponde' }))
   await update($, fallback, () => (source.vista === null ? fallbackText(source.why) : null))
   await refreshTeam($, source.vista)

@@ -1,5 +1,8 @@
 # Agent Team OS
 
+> **Archiviato il 28/11/2026, sostituito da Roster e Ciurm.**
+> Archived on 28 November 2026. The bus and the centralino are switched off: agent identity, personas and presence now come from Roster, and the dialogue between sessions goes through Ciurm. The repository is read-only and kept for reference; nothing here is maintained or installed any more.
+
 ![agent-team-os — coordinate Claude Code sessions](./assets/cover.png)
 
 > A local bus to coordinate multiple Claude Code instances across separate sessions: a small daemon, SQLite, six MCP tools.
