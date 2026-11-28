@@ -114,7 +114,7 @@ class Manual(Base):
     def test_on_then_off(self):
         out = self.prompt("mobile on")
         self.assertIn("ATTIVATA", out)
-        self.assertIn("Niente riga `# VOICE`", out)
+        self.assertNotIn("# VOICE", out)
         self.assertIn("coperchio", out)  # internal display only
         st = self.state()
         self.assertTrue(st["on"])

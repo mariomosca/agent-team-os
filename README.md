@@ -1,5 +1,9 @@
 # Agent Team OS
 
+> **Archiviato il 28/11/2026, sostituito da Roster e Ciurm.**
+> Archived on 28 November 2026. The bus and the centralino are switched off: agent identity, personas and presence now come from Roster, and the dialogue between sessions goes through Ciurm. The repository is read-only and kept for reference; nothing here is maintained or installed any more.
+> One leftover on the original machine: Onda still writes `~/.agent-team-os/onda/sessions.json` until an Onda release moves it (Onda plan OD25-F9.1); the rest of `~/.agent-team-os` is archived.
+
 ![agent-team-os — coordinate Claude Code sessions](./assets/cover.png)
 
 > A local bus to coordinate multiple Claude Code instances across separate sessions: a small daemon, SQLite, six MCP tools.
